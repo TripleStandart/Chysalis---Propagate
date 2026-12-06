@@ -71,6 +71,7 @@ public class PropagateGameTest {
         setup();
         check(h, "standing".equals(cat(Blocks.OAK_DOOR.defaultBlockState())), "door should be standing");
         check(h, "standing".equals(cat(Blocks.TORCH.defaultBlockState())), "torch should be standing");
+        check(h, "plants".equals(cat(Blocks.POPPY.defaultBlockState())), "poppy should be a plant");
         check(h, "standing".equals(cat(Blocks.REDSTONE_WIRE.defaultBlockState())), "redstone should be standing");
         check(h, "mounted".equals(cat(Blocks.WALL_TORCH.defaultBlockState())), "wall torch should be mounted");
         check(h, "attached".equals(cat(Blocks.LANTERN.defaultBlockState())), "lantern should be attached");

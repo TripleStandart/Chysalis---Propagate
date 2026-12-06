@@ -128,7 +128,7 @@ public final class Placement {
         BlockState ss = level.getBlockState(sp);
         if (!Rules.isSupport(ss)) return null;
         VoxelShape shape = ss.getShape(ss.hasBlockEntity() ? shapeLevel : level, sp);
-        return Fit.of(depth(shape, anchor), footprint(st, anchor.axis, cat), cat.tolerance());
+        return Fit.of(depth(shape, anchor), footprint(st, anchor.axis, cat), cat.tolerance(), cat.lowest());
     }
 
     // ------------------------------------------------------------------ survival
@@ -145,7 +145,7 @@ public final class Placement {
             Side anchor = Anchors.side(face.getOpposite());
             VoxelShape shape = support.getShape(level, supportPos);
             Category cat = r.category();
-            Fit f = Fit.of(depth(shape, anchor), footprint(thing, anchor.axis, cat), cat.tolerance());
+            Fit f = Fit.of(depth(shape, anchor), footprint(thing, anchor.axis, cat), cat.tolerance(), cat.lowest());
             return f.supports(cat.minCoverage(), Rules.settings().maxOffset);
         } catch (Throwable t) {
             if (!warned) {

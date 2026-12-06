@@ -77,6 +77,10 @@ public final class Settings {
                 List.of("powered", "attached"), true, Category.FootprintMode.SHAPE));
         put(m, new Category("attached", Category.Anchor.AUTO, true, 0.5, 1.0,
                 List.of("powered"), true, Category.FootprintMode.SHAPE));
+        // plants: flowers, grass, leaf litter, petals (flat sprites): sink to the LOWEST surface under them,
+        // so they never float over a carved dip (sprites may clip into higher voxels; that reads as grass)
+        put(m, new Category("plants", Category.Anchor.DOWN, true, 0.5, 1.0,
+                List.of(), true, Category.FootprintMode.SHAPE, true));
         // fitted: anything not listed (modded lamps, decorations ...): moved onto the surface it touches,
         // vanilla survival rules unchanged
         put(m, new Category("fitted", Category.Anchor.GUESS, false, 0.0, 1.0,
@@ -98,7 +102,8 @@ public final class Settings {
 
         // standing: on the block below, needs a good enough surface
         for (String c : List.of("DoorBlock", "BaseRailBlock", "BasePressurePlateBlock", "RedstoneWireBlock", "DiodeBlock", "BaseTorchBlock", "CandleBlock", "StandingSignBlock",
-                "BannerBlock", "SeaPickleBlock", "VegetationBlock")) m.put(B + c, "standing");
+                "BannerBlock", "SeaPickleBlock")) m.put(B + c, "standing");
+        for (String c : List.of("VegetationBlock", "LeafLitterBlock", "FlowerBedBlock")) m.put(B + c, "plants");
         // resting: never needs support, just sits on the surface
         for (String c : List.of("BedBlock", "AbstractChestBlock", "FlowerPotBlock", "SkullBlock", "DecoratedPotBlock",
                 "CakeBlock", "CandleCakeBlock", "LecternBlock", "EnchantingTableBlock", "BrewingStandBlock",
@@ -201,7 +206,8 @@ public final class Settings {
                 : base.unionProperties();
         boolean move = bool(c, "move", base.move());
         Category.FootprintMode fp = c.has("footprint") ? Category.FootprintMode.parse(c.get("footprint").getAsString()) : base.footprint();
-        return new Category(name, anchor, needs, cov, tol, union, move, fp);
+        boolean lowest = c.has("rest_on") ? "lowest".equalsIgnoreCase(c.get("rest_on").getAsString()) : base.lowest();
+        return new Category(name, anchor, needs, cov, tol, union, move, fp, lowest);
     }
 
     private static boolean bool(JsonObject o, String k, boolean def) {
@@ -273,6 +279,7 @@ public final class Settings {
             j.add("union_properties", u);
             j.addProperty("move", c.move());
             j.addProperty("footprint", c.footprint().key());
+            j.addProperty("rest_on", c.lowest() ? "lowest" : "highest");
             cs.add(c.name(), j);
         }
         o.add("categories", cs);
@@ -313,6 +320,8 @@ public final class Settings {
             //   union_properties  states that differ only in these properties share one footprint
             //                     (so a door does not jump when it opens).
             //   move              false = only relax the support rules, never move it.
+            //   rest_on           "highest" (default: touches the top, never cuts in) or "lowest" (sinks to the
+            //                     lowest surface under it; for flat / sprite plants)
             //   footprint         "shape" (its own outline), "center" (centre 4x4) or "full" (whole face).
             //
             // blocks        which things belong to which category ("none" = never touched). Keys:

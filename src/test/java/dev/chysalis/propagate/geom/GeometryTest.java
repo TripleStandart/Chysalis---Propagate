@@ -136,4 +136,17 @@ class GeometryTest {
         assertEquals(2, Side.NORTH.axis);
         assertEquals(0, Side.WEST.axis);
     }
+
+    @Test
+    void plantsSinkToTheLowestSurface() {
+        // step: north half full height, south half 8 high; a flower over both sinks to the low part
+        List<Box> step = List.of(Box.voxels(0, 0, 0, 16, 16, 8), Box.voxels(0, 0, 8, 16, 8, 16));
+        DepthMap m = DepthMap.of(step, Side.DOWN);
+        Footprint flower = Footprint.of(List.of(Box.voxels(5, 0, 5, 11, 10, 11)), 1);
+        assertEquals(0.0, Fit.of(m, flower, 1).offset(), E);
+        assertEquals(0.5, Fit.of(m, flower, 1, true).offset(), E);
+        // empty columns (holes through the whole block) are ignored
+        DepthMap post = DepthMap.of(List.of(Box.voxels(0, 0, 0, 8, 12, 16)), Side.DOWN);
+        assertEquals(0.25, Fit.of(post, Footprint.full(), 1, true).offset(), E);
+    }
 }

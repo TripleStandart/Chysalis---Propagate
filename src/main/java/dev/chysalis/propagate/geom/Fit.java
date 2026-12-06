@@ -16,6 +16,11 @@ public record Fit(double offset, double coverage, boolean contact) {
      *                        count as touching (so a slightly uneven carved top still holds a door)
      */
     public static Fit of(DepthMap map, Footprint fp, double toleranceVoxels) {
+        return of(map, fp, toleranceVoxels, false);
+    }
+
+    /** @param lowest sink to the deepest surface under the footprint instead of the highest (sprite plants) */
+    public static Fit of(DepthMap map, Footprint fp, double toleranceVoxels, boolean lowest) {
         float min = DepthMap.EMPTY;
         for (int i = 0; i < 256; i++) {
             if (fp.has(i)) min = Math.min(min, map.depthAt(i));
@@ -26,7 +31,14 @@ public record Fit(double offset, double coverage, boolean contact) {
         for (int i = 0; i < 256; i++) {
             if (fp.has(i) && map.depthAt(i) <= limit) touching++;
         }
-        double offset = min / 16.0;
+        float deepest = min;
+        if (lowest) {
+            for (int i = 0; i < 256; i++) {
+                float d = map.depthAt(i);
+                if (fp.has(i) && d < DepthMap.EMPTY && d > deepest) deepest = d;
+            }
+        }
+        double offset = deepest / 16.0;
         if (offset < 1e-6) offset = 0.0;
         return new Fit(offset, touching / (double) fp.count(), true);
     }

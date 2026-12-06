@@ -19,7 +19,13 @@ import java.util.List;
  * @param footprint        which part of the face the thing is measured against
  */
 public record Category(String name, Anchor anchor, boolean needsSupport, double minCoverage, double tolerance,
-                       List<String> unionProperties, boolean move, FootprintMode footprint) {
+                       List<String> unionProperties, boolean move, FootprintMode footprint, boolean lowest) {
+
+    /** Rests on the highest point under the footprint (never cuts in). */
+    public Category(String name, Anchor anchor, boolean needsSupport, double minCoverage, double tolerance,
+                    List<String> unionProperties, boolean move, FootprintMode footprint) {
+        this(name, anchor, needsSupport, minCoverage, tolerance, unionProperties, move, footprint, false);
+    }
 
     public enum Anchor {
         /** Stands on the block below. */
